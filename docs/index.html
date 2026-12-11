@@ -102,6 +102,17 @@ details.carte>summary{list-style:none}details.carte>summary::before{content:"▸
 .btn.dgr{background:var(--rouge)}
 .btn.sm{padding:6px 11px;font-size:13px;border-radius:9px}
 .btn.blk{width:100%}
+/* Barre d’enregistrement générale, visible pendant la consultation des paramètres */
+.settings-save-bar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:83;width:min(640px,calc(100vw - 32px));display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px 14px;background:var(--carte);border:1px solid var(--ligne);border-radius:16px;box-shadow:0 8px 28px rgba(10,28,45,.18)}
+.settings-save-bar .hint{font-size:12px;line-height:1.35;color:var(--muet)}
+.settings-save-bar .btn{flex:0 0 auto;white-space:nowrap}
+main.parametres-page{padding-bottom:112px!important}
+@media(max-width:900px){
+  .settings-save-bar{bottom:calc(70px + env(safe-area-inset-bottom));width:calc(100vw - 20px);padding:8px}
+  .settings-save-bar .hint{display:none}
+  .settings-save-bar .btn{width:100%}
+  main.parametres-page{padding-bottom:142px!important}
+}
 .btn:disabled{opacity:.5}
 .champ{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
 .champ span{font-size:12.5px;font-weight:700;color:var(--muet)}
@@ -4519,7 +4530,7 @@ function vueParametres(){
   const s = etat.settings;
   const champ = (cle, label, type) => '<div class="champ"><span>'+label+'</span>'
     + '<input id="s_'+cle+'" type="'+(type||"text")+'" value="'+ech(s[cle]||"")+'"></div>';
-  return '<main style="max-width:960px"><div class="carte"><h3>Paramètres du réseau</h3>'
+  return '<main class="parametres-page" style="max-width:960px"><div class="carte"><h3>Paramètres du réseau</h3>'
     + '<p class="mut">Tout ce qui est réglé ici s’applique immédiatement sur toutes les pages. Les sections : identité du réseau · choix du bureau · animation · règle de cotisation · paiement en ligne · e-mails.</p>'
     + '<div class="grille g2">'
     + champ("reseau","Nom du réseau") + champ("slogan","Slogan")
@@ -4588,7 +4599,7 @@ function vueParametres(){
     + '<div class="champ"><span>Début de comptage des cotisations (optionnel)</span><input type="month" id="s_debut_cotisations" value="'+ech(s.debut_cotisations||"")+'"><small class="mut">Règle : chaque membre doit sa cotisation à partir du mois suivant son adhésion. Si vous indiquez un mois ici, aucun mois antérieur n’est réclamé (utile pour les anciens membres).</small></div>'
     + '<div class="champ"><span>Attribution automatique des matricules</span><select id="s_matricule_auto"><option value="non"'+(s.matricule_auto!=="oui"?' selected':'')+'>Non — n° de carte facultatif, noté par le membre ou le trésorier</option><option value="oui"'+(s.matricule_auto==="oui"?' selected':'')+'>Oui — la plateforme attribue le numéro suivant aux nouveaux</option></select></div>'
     + champ("matricule_depart","Dernier n° de carte déjà imprimé (obligatoire pour l’attribution automatique)","number")
-    + '</div><button class="btn blk" onclick="enregistrerParametres()" style="margin-top:12px">Enregistrer les paramètres</button>'
+    + '</div>'
     + '<hr style="border:none;border-top:1px solid var(--ligne);margin:14px 0">'
     + '<h3>Paiement en ligne CinetPay</h3>'
     + '<p class="mut">À remplir par le <strong>titulaire du compte CinetPay</strong> lui-même, connecté ici en trésorier. Ces clés sont stockées dans une table privée (lecture réservée aux trésoriers connectés) et ne figurent jamais dans la page publique.</p>'
@@ -4609,13 +4620,17 @@ function vueParametres(){
     + '<div class="champ"><span>Reçu automatique par e-mail après chaque paiement en ligne</span><select id="s_recu_email"><option value="oui"'+((s.recu_email||"oui")!=="non"?" selected":"")+'>oui</option><option value="non"'+((s.recu_email||"oui")==="non"?" selected":"")+'>non</option></select></div>'
     + '<div class="champ"><span>Rapport financier mensuel envoyé au bureau (le 1er du mois)</span><select id="s_rapport_email"><option value="oui"'+((s.rapport_email||"oui")!=="non"?" selected":"")+'>oui</option><option value="non"'+((s.rapport_email||"oui")==="non"?" selected":"")+'>non</option></select></div>'
     + '<div class="champ"><span>E-mails de la révision annuelle aux auteurs (janvier)</span><select id="s_revision_email"><option value="oui"'+((s.revision_email||"oui")!=="non"?" selected":"")+'>oui</option><option value="non"'+((s.revision_email||"oui")==="non"?" selected":"")+'>non</option></select></div></div>'
-    + '<small class="mut">Les rappels d’agenda (veille à 8 h) et les relances suivent le réglage « Envoyer les relances par e-mail ». Ces réglages s’enregistrent avec le bouton « Enregistrer les paramètres ».</small>'
+    + '<small class="mut">Les e-mails de relance et les e-mails de rappel d’agenda suivent le réglage « Envoyer les relances par e-mail » ; les notifications push sont indépendantes. Les réglages généraux s’enregistrent avec le bouton fixe « Enregistrer tous les paramètres » ; les clés API restent gérées par leurs boutons dédiés.</small>'
     + '<p class="mut" style="margin-top:10px">🧪 <strong>Tester sans compte CinetPay</strong> : saisissez <code>SIMULATION</code> comme API Key (Site ID : <code>0</code>). Le bouton « Payer en ligne » apparaît et ouvre une page de paiement simulée — aucun argent ne circule. Les paiements créés portent le canal « SIMULATION » ; supprimez-les ensuite d’un clic : '
     + '<a href="javascript:void(0)" onclick="purgerSimulation()">purger les paiements de simulation</a>.</p>'
     + '<hr style="border:none;border-top:1px solid var(--ligne);margin:14px 0">'
     + '<p class="mut">Connecté en tant que : '+ech(etat.session?etat.session.email:"")
     + '</p>'
-    + '</div>' + carteAcces() + '</main>';
+    + '</div>' + carteAcces()
+    + '<div class="settings-save-bar" role="region" aria-label="Enregistrement général des paramètres">'
+    + '<div class="hint"><strong>Enregistrer les réglages de cette page</strong><br>Y compris les relances. Les clés API et les accès restent gérés par leurs boutons dédiés.</div>'
+    + '<button type="button" class="btn" onclick="enregistrerParametres()">💾 Enregistrer tous les paramètres</button>'
+    + '</div></main>';
 }
 async function enregistrerClesCinetPay(){
   const api = $("#k_api").value.trim(), site = $("#k_site").value.trim();
